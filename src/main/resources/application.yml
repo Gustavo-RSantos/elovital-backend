@@ -1,7 +1,11 @@
 elovital:
+  fuso: America/Sao_Paulo
   jwt:
     secret: ${JWT_SECRET}
     expiracao-minutos: 480
+  push:
+    enabled: ${PUSH_ENABLED:false}
+    credenciais: ${FIREBASE_CREDENCIAIS:}
 
 spring:
   application:
@@ -20,12 +24,6 @@ spring:
       hibernate:
         jdbc:
           time_zone: UTC
-
-  security:
-    oauth2:
-      resourceserver:
-        jwt:
-          public-key-location: classpath:certs/public.pem
 
   flyway:
     enabled: true
