@@ -2,6 +2,7 @@ package br.com.elovital.model;
 
 import jakarta.persistence.*;
 import br.com.elovital.model.enums.Plataforma;
+import br.com.elovital.model.enums.TipoToken;
 
 @Entity
 @Table(name = "dispositivo")
@@ -22,6 +23,11 @@ public class Dispositivo extends EntidadeAuditavel {
     @Column(name = "plataforma", nullable = false, length = 10)
     private Plataforma plataforma;
 
+    /** Nulo em registros antigos: trate como FCM. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "tipo_token", length = 10)
+    private TipoToken tipoToken;
+
     public Long getId() { return id; }
 
     public void setId(Long id) { this.id = id; }
@@ -37,4 +43,8 @@ public class Dispositivo extends EntidadeAuditavel {
     public Plataforma getPlataforma() { return plataforma; }
 
     public void setPlataforma(Plataforma plataforma) { this.plataforma = plataforma; }
+
+    public TipoToken getTipoToken() { return tipoToken; }
+
+    public void setTipoToken(TipoToken tipoToken) { this.tipoToken = tipoToken; }
 }

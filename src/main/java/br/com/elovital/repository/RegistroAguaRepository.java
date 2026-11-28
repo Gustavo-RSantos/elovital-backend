@@ -13,5 +13,6 @@ public interface RegistroAguaRepository extends JpaRepository<RegistroAgua, Long
 
     List<RegistroAgua> findByIdosoId(Long idosoId);
     List<RegistroAgua> findByIdosoIdAndDataHoraBetween(Long idosoId, Instant inicio, Instant fim);
+    boolean existsByLembreteAguaIdAndDataHoraBetween(Long lembreteAguaId, Instant inicio, Instant fim);
     Optional<RegistroAgua> findByIdAndIdosoId(Long id, Long idosoId);
 }

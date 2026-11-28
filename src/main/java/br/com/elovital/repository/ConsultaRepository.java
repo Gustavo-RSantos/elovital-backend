@@ -11,5 +11,6 @@ import java.util.Optional;
 public interface ConsultaRepository extends JpaRepository<Consulta, Long> {
 
     List<Consulta> findByIdosoId(Long idosoId);
+    List<Consulta> findByIdosoIdOrderByDataHoraAsc(Long idosoId);
     Optional<Consulta> findByIdAndIdosoId(Long id, Long idosoId);
 }

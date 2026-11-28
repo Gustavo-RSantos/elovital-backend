@@ -1,5 +1,6 @@
 package br.com.elovital.service;
 
+import br.com.elovital.config.AppClock;
 import br.com.elovital.dto.*;
 import br.com.elovital.exception.RecursoNaoEncontradoException;
 import br.com.elovital.exception.RegraNegocioException;
@@ -27,6 +28,7 @@ public class RotinaRelatorioService {
     private final RegistroAguaRepository registroAguaRepository;
     private final LembreteMedicaoRepository lembreteMedicaoRepository;
     private final MedicaoSaudeRepository medicaoSaudeRepository;
+    private final AppClock clock;
 
     public RotinaRelatorioService(IdosoRepository idosoRepository,
                                   MedicamentoRepository medicamentoRepository,
@@ -35,7 +37,8 @@ public class RotinaRelatorioService {
                                   LembreteAguaRepository lembreteAguaRepository,
                                   RegistroAguaRepository registroAguaRepository,
                                   LembreteMedicaoRepository lembreteMedicaoRepository,
-                                  MedicaoSaudeRepository medicaoSaudeRepository) {
+                                  MedicaoSaudeRepository medicaoSaudeRepository,
+                                  AppClock clock) {
         this.idosoRepository = idosoRepository;
         this.medicamentoRepository = medicamentoRepository;
         this.lembreteMedicamentoRepository = lembreteMedicamentoRepository;
@@ -44,6 +47,7 @@ public class RotinaRelatorioService {
         this.registroAguaRepository = registroAguaRepository;
         this.lembreteMedicaoRepository = lembreteMedicaoRepository;
         this.medicaoSaudeRepository = medicaoSaudeRepository;
+        this.clock = clock;
     }
 
     public LembreteAgua criarLembreteAgua(Long idosoId, LembreteAguaCriarRequest req) {
@@ -73,10 +77,10 @@ public class RotinaRelatorioService {
             throw new RecursoNaoEncontradoException("Idoso", idosoId);
         }
 
-        LocalDate dia = data != null ? data : LocalDate.now(ZoneOffset.UTC);
-        Instant inicio = dia.atStartOfDay().toInstant(ZoneOffset.UTC);
-        Instant fim = dia.plusDays(1).atStartOfDay().toInstant(ZoneOffset.UTC).minusMillis(1);
-        boolean diaPassado = dia.isBefore(LocalDate.now(ZoneOffset.UTC));
+        LocalDate dia = data != null ? data : clock.hoje();
+        Instant inicio = clock.inicioDoDia(dia);
+        Instant fim = clock.fimDoDia(dia);
+        boolean diaPassado = dia.isBefore(clock.hoje());
 
         List<LembreteItemResponse> itens = new ArrayList<>();
 
@@ -180,9 +184,9 @@ public class RotinaRelatorioService {
         Idoso idoso = idosoRepository.findById(idosoId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Idoso", idosoId));
 
-        LocalDate hoje = LocalDate.now(ZoneOffset.UTC);
-        Instant inicio = hoje.atStartOfDay().toInstant(ZoneOffset.UTC);
-        Instant fim = hoje.plusDays(1).atStartOfDay().toInstant(ZoneOffset.UTC).minusMillis(1);
+        LocalDate hoje = clock.hoje();
+        Instant inicio = clock.inicioDoDia(hoje);
+        Instant fim = clock.fimDoDia(hoje);
 
         if (lembreteCodigo.startsWith("MED-")) {
             Long lmId = parseId(lembreteCodigo, "MED-");
@@ -251,7 +255,7 @@ public class RotinaRelatorioService {
         }
 
         int qtdDias = Math.max(1, Math.min(dias, 30));
-        LocalDate hoje = LocalDate.now(ZoneOffset.UTC);
+        LocalDate hoje = clock.hoje();
         List<RelatorioDiarioResponse> relatorios = new ArrayList<>();
 
         for (int i = 0; i < qtdDias; i++) {

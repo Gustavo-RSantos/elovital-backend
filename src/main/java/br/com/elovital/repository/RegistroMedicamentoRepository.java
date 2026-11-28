@@ -14,5 +14,6 @@ public interface RegistroMedicamentoRepository extends JpaRepository<RegistroMed
     List<RegistroMedicamento> findByMedicamentoId(Long medicamentoId);
     List<RegistroMedicamento> findByMedicamentoIdosoId(Long idosoId);
     List<RegistroMedicamento> findByMedicamentoIdosoIdAndDataHoraBetween(Long idosoId, Instant inicio, Instant fim);
+    boolean existsByLembreteMedicamentoIdAndDataHoraBetween(Long lembreteMedicamentoId, Instant inicio, Instant fim);
     Optional<RegistroMedicamento> findByIdAndMedicamentoIdosoId(Long id, Long idosoId);
 }
